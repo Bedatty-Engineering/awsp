@@ -19,6 +19,7 @@ credential status, and region environment variables.
 - [Usage](#usage)
 - [Profiles and SSO](#profiles-and-sso)
 - [Uninstall](#uninstall)
+- [Maintainer automation](#maintainer-automation)
 - [Privacy](#privacy)
 - [License](#license)
 
@@ -144,6 +145,16 @@ curl -fsSL https://raw.githubusercontent.com/Bedatty-Engineering/awsp/main/scrip
 If you added the `source` line to a shell startup file, remove that line too.
 The uninstall script does not delete AWS configuration, credentials, or SSO
 cache data.
+
+## Maintainer automation
+
+Shared workflows in
+[`modules-hub`](https://github.com/Bedatty-Engineering/modules-hub) validate
+pull requests and approve allowlisted authors after the checks pass. The bot
+also runs a weekly cleanup: branches inactive for 20 days, PRs inactive for 20
+days, issues inactive for 30 days, and workflow runs older than 45 days are
+reviewed. Stale PRs and issues close 7 days after receiving the stale label.
+Manual cleanup runs preview changes by default.
 
 ## Privacy
 

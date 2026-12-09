@@ -1,0 +1,71 @@
+name: Repository Routines
+
+on:
+  schedule:
+    - cron: "0 3 * * 1"
+  pull_request:
+    types: [closed]
+  workflow_dispatch:
+    inputs:
+      routine:
+        description: Routine to run
+        type: choice
+        options:
+          - all
+          - branch-cleanup-stale
+          - stale-pr
+          - stale-issue
+          - workflow-runs-cleanup
+        default: all
+      dry_run:
+        description: Preview changes without applying them
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+  actions: write
+
+jobs:
+  routine:
+    if: github.event_name != 'pull_request'
+    uses: Bedatty-Engineering/modules-hub/.github/workflows/routine.yml@tier-1
+    with:
+      routine: ${{ inputs.routine || 'all' }}
+      dry_run: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run || false }}
+      is_schedule: ${{ github.event_name == 'schedule' }}
+      protected_branches: "main,master,dev,stg,develop,release/*,release-candidate,hotfix/*,tier-*"
+    secrets:
+      REPOSITORY_OPERATOR: ${{ secrets.REPOSITORY_OPERATOR }}
+
+  resolve-merged-branch:
+    if: github.event_name == 'pull_request' && github.event.pull_request.merged == true
+    runs-on: ubuntu-latest
+    outputs:
+      merged_branch: ${{ steps.branch.outputs.name }}
+    steps:
+      - id: branch
+        name: Resolve source branch
+        env:
+          SOURCE_BRANCH: ${{ github.event.pull_request.head.ref }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$SOURCE_BRANCH" ]]; then
+            echo "::error::Merged pull request has no source branch name."
+            exit 1
+          fi
+          echo "name=$SOURCE_BRANCH" >> "$GITHUB_OUTPUT"
+
+  merged-branch:
+    needs: resolve-merged-branch
+    if: needs.resolve-merged-branch.result == 'success'
+    permissions:
+      contents: write
+      pull-requests: read
+    uses: LerianStudio/shared-workflows-public/.github/workflows/branch-cleanup.yml@1b8fe635dab7a326509b53e69ba39eb012c469d9
+    with:
+      merged_branch: ${{ needs.resolve-merged-branch.outputs.merged_branch }}
+      dry_run: false
+      protected_branches: "main,master,dev,stg,develop,release/*,release-candidate,hotfix/*,tier-*"
