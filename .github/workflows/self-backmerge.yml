@@ -1,41 +1,18 @@
-name: Manual Branch Backmerge
+name: Manual Backmerge
 
 on:
   workflow_dispatch:
-    inputs:
-      source_branch:
-        description: Branch to merge from
-        type: string
-        required: true
-      target_branch:
-        description: Branch to merge into
-        type: string
-        required: true
-      mode:
-        description: How to handle conflicts or protected branches
-        type: choice
-        options:
-          - direct-with-pr-fallback
-          - direct
-          - pr
-        default: direct-with-pr-fallback
-        required: true
 
 permissions:
   contents: write
   pull-requests: write
 
 concurrency:
-  group: backmerge-${{ github.repository }}-${{ inputs.source_branch }}-${{ inputs.target_branch }}
+  group: backmerge-${{ github.repository }}-main-to-dev
   cancel-in-progress: false
 
 jobs:
   backmerge:
     uses: Bedatty-Engineering/modules-hub/.github/workflows/backmerge.yml@tier-1
-    with:
-      source_branch: ${{ inputs.source_branch }}
-      target_branch: ${{ inputs.target_branch }}
-      mode: ${{ inputs.mode }}
-      pr_labels: backmerge
     secrets:
       REPOSITORY_OPERATOR: ${{ secrets.REPOSITORY_OPERATOR }}
