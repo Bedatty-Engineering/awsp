@@ -154,7 +154,7 @@ pull requests and approve allowlisted authors after the checks pass. The bot
 also runs a weekly cleanup: branches inactive for 20 days, PRs inactive for 20
 days, issues inactive for 30 days, and workflow runs older than 45 days are
 reviewed. Stale PRs and issues close 7 days after receiving the stale label.
-Manual cleanup runs preview changes by default.
+Manual cleanup runs preview changes by default. Changes to `.github/labels.yml` sync labels automatically. A manual backmerge workflow lets maintainers choose the source and target branches.
 
 ## Privacy
 
