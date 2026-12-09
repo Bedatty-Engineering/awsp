@@ -5,12 +5,35 @@
 </tr>
 </table>
 
+[![Bash](https://img.shields.io/badge/Bash-3.2%2B-4EAA25?logo=gnubash&logoColor=white)](https://www.gnu.org/software/bash/)
+[![Interactive picker](https://img.shields.io/badge/interactive-fzf-FFB000?logo=terminal&logoColor=white)](https://github.com/junegunn/fzf)
+[![License](https://img.shields.io/badge/license-MIT-2ea44f)](./LICENSE)
+[![AWS CLI](https://img.shields.io/badge/AWS-CLI%20v2-232F3E?logo=amazonaws&logoColor=white)](https://docs.aws.amazon.com/cli/)
+
 `awsp` manages configured [AWS CLI](https://docs.aws.amazon.com/cli/)
 profiles from a terminal. It supports profile selection, SSO login/logout,
 credential status, and region environment variables.
 
+## How it works
+
+```mermaid
+flowchart LR
+    User[Developer] --> Picker[awsp menu or command]
+    Picker --> Profile[AWS CLI profile]
+    Profile --> Check[STS credential check]
+    Check -->|Expired SSO session| Login[aws sso login]
+    Check -->|Valid credentials| Shell[Current shell]
+    Login --> Shell
+    Shell --> Env[AWS_PROFILE and region variables]
+```
+
+`awsp` reads existing profiles from AWS CLI configuration. Its shell integration
+applies the selected profile and region to the current terminal. If an SSO
+session has expired, `awsp` starts login for the selected profile.
+
 ## Contents
 
+- [How it works](#how-it-works)
 - [Features](#features)
 - [Requirements](#requirements)
 - [Install](#install)
