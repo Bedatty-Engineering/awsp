@@ -60,7 +60,7 @@ jobs:
 
   merged-branch:
     needs: resolve-merged-branch
-    if: needs.resolve-merged-branch.result == 'success'
+    if: always() && needs.resolve-merged-branch.result == 'success'
     permissions:
       contents: write
       pull-requests: read
