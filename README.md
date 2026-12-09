@@ -14,40 +14,40 @@
 profiles from a terminal. It supports profile selection, SSO login/logout,
 credential status, and region environment variables.
 
-## How it works
+## 🧭 How it works
 
 ```mermaid
 flowchart LR
-    User[Developer] --> Picker[awsp menu or command]
-    Picker --> Profile[AWS CLI profile]
-    Profile --> Check[STS credential check]
-    Check -->|Expired SSO session| Login[aws sso login]
-    Check -->|Valid credentials| Shell[Current shell]
+    User[👩‍💻 Developer] --> Picker[🧭 awsp menu or command]
+    Picker --> Profile[⚙️ AWS CLI profile]
+    Profile --> Check[🛡️ STS credential check]
+    Check -->|Expired SSO session| Login[🔐 aws sso login]
+    Check -->|Valid credentials| Shell[🖥️ Current shell]
     Login --> Shell
-    Shell --> Env[AWS_PROFILE and region variables]
+    Shell --> Env[🌎 AWS_PROFILE and region variables]
 ```
 
 `awsp` reads existing profiles from AWS CLI configuration. Its shell integration
 applies the selected profile and region to the current terminal. If an SSO
 session has expired, `awsp` starts login for the selected profile.
 
-## Contents
+## 📚 Contents
 
-- [How it works](#how-it-works)
-- [Features](#features)
-- [Requirements](#requirements)
-- [Install](#install)
-- [Shell integration](#shell-integration)
-- [Update](#update)
-- [Usage](#usage)
-- [Profiles and SSO](#profiles-and-sso)
-- [Uninstall](#uninstall)
-- [Changelog](#changelog)
-- [Maintainer automation](#maintainer-automation)
-- [Privacy](#privacy)
-- [License](#license)
+- [How it works](#-how-it-works)
+- [Features](#-features)
+- [Requirements](#-requirements)
+- [Install](#-install)
+- [Shell integration](#-shell-integration)
+- [Update](#-update)
+- [Usage](#-usage)
+- [Profiles and SSO](#-profiles-and-sso)
+- [Uninstall](#-uninstall)
+- [Changelog](#-changelog)
+- [Maintainer automation](#-maintainer-automation)
+- [Privacy](#-privacy)
+- [License](#-license)
 
-## Features
+## ✨ Features
 
 - Select AWS profiles interactively with `fzf` or switch by name.
 - Set `AWS_PROFILE`, `AWS_REGION`, and `AWS_DEFAULT_REGION` in the current shell.
@@ -55,7 +55,7 @@ session has expired, `awsp` starts login for the selected profile.
 - Start an SSO login for a profile or log out of all SSO sessions.
 - Install, update, and uninstall the command independently of dotfiles.
 
-## Requirements
+## ✅ Requirements
 
 | Dependency | Needed for |
 | --- | --- |
@@ -64,7 +64,7 @@ session has expired, `awsp` starts login for the selected profile.
 | [fzf](https://github.com/junegunn/fzf) | Interactive profile picker |
 | `curl` | Remote install and update scripts |
 
-## Install
+## 📦 Install
 
 Install the latest version directly:
 
@@ -87,7 +87,7 @@ cd awsp
 ./scripts/install.sh
 ```
 
-## Shell integration
+## 🐚 Shell integration
 
 A standalone process cannot change environment variables in its parent shell.
 The installer includes a shell function that forwards state-changing commands
@@ -108,7 +108,7 @@ eval "$(awsp use my-profile)"
 eval "$(awsp)"  # interactive selection
 ```
 
-## Update
+## 🔄 Update
 
 Update both the executable and shell integration from a checkout:
 
@@ -126,7 +126,7 @@ The updater requires an existing `awsp` installation, downloads both files,
 checks their shell syntax, and replaces only changed files. Set
 `AWSP_INSTALL_DIR` or `AWSP_DATA_DIR` when using custom locations.
 
-## Usage
+## 🚀 Usage
 
 ```sh
 awsp                          # Choose a profile with fzf
@@ -139,7 +139,7 @@ awsp clear                    # Clear profile and region variables
 awsp help                     # Show command help
 ```
 
-## Profiles and SSO
+## ☁️ Profiles and SSO
 
 `awsp` reads profiles from the AWS CLI configuration in `~/.aws/config` and
 credentials files. It does not create or edit AWS credentials. Configure
@@ -152,7 +152,7 @@ The region from the profile is exported as both `AWS_REGION` and
 `AWS_DEFAULT_REGION`. Switching to a profile without a configured region clears
 those variables to avoid retaining the previous profile's region.
 
-## Uninstall
+## 🗑️ Uninstall
 
 Remove the command and shell integration from a checkout with:
 
@@ -170,11 +170,11 @@ If you added the `source` line to a shell startup file, remove that line too.
 The uninstall script does not delete AWS configuration, credentials, or SSO
 cache data.
 
-## Changelog
+## 📝 Changelog
 
 See [CHANGELOG.md](CHANGELOG.md) for stable release notes. It is updated automatically when a stable GitHub Release is published.
 
-## Maintainer automation
+## ⚙️ Maintainer automation
 
 Shared workflows in
 [`modules-hub`](https://github.com/Bedatty-Engineering/modules-hub) validate
@@ -185,12 +185,12 @@ stale label. Manual maintenance runs preview changes by default.
 Stable GitHub Releases update the changelog. The manual backmerge uses
 `main → dev` only when the `dev` branch exists.
 
-## Privacy
+## 🔒 Privacy
 
 The repository contains no account names, AWS account identifiers,
 credentials, or machine-specific paths. AWS configuration and credential files
 remain under the user's control and are not modified by the installer.
 
-## License
+## 📄 License
 
 MIT. See [LICENSE](LICENSE).
