@@ -12,3 +12,8 @@
 - Keep examples runnable and never include account IDs, credentials, or machine-specific paths.
 
 For `awsp`, diagrams should show how profiles from AWS CLI configuration are selected, checked with AWS STS, and applied to the current shell. Show SSO login only for profiles whose SSO session needs it.
+
+## README footer
+
+- End the repository README with the shared Bedatty Engineering footer from [the organization README](https://github.com/Bedatty-Engineering/.github/blob/main/README.md). Keep it identical across repositories.
+- Do not add a separate `Credits` section just to repeat Bedatty Engineering ownership or maintainer attribution. Keep license and copyright notices in their own section.
