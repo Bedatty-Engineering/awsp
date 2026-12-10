@@ -1,0 +1,63 @@
+name: Release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Preview the next tag without publishing
+        required: false
+        type: boolean
+        default: true
+      release_tag:
+        description: Existing stable tag to resume after a failed publication
+        required: false
+        type: string
+        default: ""
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: awsp-release-main
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Tag and publish awsp package
+    if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
+    permissions:
+      contents: write
+    uses: Bedatty-Engineering/modules-hub/.github/workflows/utility-release.yml@tier-1
+    with:
+      initial_version: "0.0.0"
+      package_name: awsp
+      archive_format: tar.gz
+      package_files: |
+        awsp
+        shell/awsp.sh
+        scripts/install.sh
+        scripts/update.sh
+        scripts/uninstall.sh
+        LICENSE
+      dry_run: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+      release_tag: ${{ inputs.release_tag || '' }}
+    secrets:
+      repository_operator: ${{ secrets.REPOSITORY_OPERATOR }}
+
+  changelog:
+    name: Update stable changelog
+    if: github.event_name == 'release' && github.event.release.prerelease == false
+    permissions:
+      contents: write
+    uses: Bedatty-Engineering/modules-hub/.github/workflows/update-changelog.yml@tier-1
+    with:
+      release_tag: ${{ github.event.release.tag_name }}
+      release_url: ${{ github.event.release.html_url }}
+      release_date: ${{ github.event.release.published_at }}
+      release_body: ${{ github.event.release.body }}
+    secrets:
+      REPOSITORY_OPERATOR: ${{ secrets.REPOSITORY_OPERATOR }}

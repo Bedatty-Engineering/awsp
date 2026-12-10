@@ -72,6 +72,16 @@ Install the latest version directly:
 curl -fsSL https://raw.githubusercontent.com/Bedatty-Engineering/awsp/main/scripts/install.sh | bash
 ```
 
+Pin an exact stable release when you need a reproducible install:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/Bedatty-Engineering/awsp/main/scripts/install.sh | AWSP_VERSION=v1.2.3 bash
+```
+
+The installer downloads the release archive and verifies it against
+`checksums.txt` before installing the command and shell integration. Browse
+available versions in [GitHub Releases](https://github.com/Bedatty-Engineering/awsp/releases).
+
 The installer places `awsp` in `~/.local/bin` and the shell integration in
 `~/.local/share/awsp`. If needed, set custom directories:
 
@@ -122,8 +132,11 @@ Or run the updater from GitHub:
 curl -fsSL https://raw.githubusercontent.com/Bedatty-Engineering/awsp/main/scripts/update.sh | bash
 ```
 
-The updater requires an existing `awsp` installation, downloads both files,
-checks their shell syntax, and replaces only changed files. Set
+Set `AWSP_VERSION=v1.2.3` before `bash` to update to a specific release instead
+of the latest stable version.
+
+The updater requires an existing `awsp` installation, verifies the release
+checksum, checks both files' shell syntax, and replaces only changed files. Set
 `AWSP_INSTALL_DIR` or `AWSP_DATA_DIR` when using custom locations.
 
 ## 🚀 Usage
@@ -182,8 +195,10 @@ pull requests, approve allowlisted authors as `bedatty-bot`, sync labels, and
 run weekly maintenance. Stale PRs and issues close 7 days after receiving the
 stale label. Manual maintenance runs preview changes by default.
 
-Stable GitHub Releases update the changelog. The manual backmerge uses
-`main → dev` only when the `dev` branch exists.
+Conventional commits merged into `main` create stable GitHub Releases with a
+versioned `awsp.tar.gz` package and `checksums.txt`. Publishing a stable release
+updates the changelog. The manual backmerge uses `main → dev` only when the
+`dev` branch exists.
 
 ## 🔒 Privacy
 
