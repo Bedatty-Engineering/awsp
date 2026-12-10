@@ -1,0 +1,72 @@
+name: Repository Routines
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/labels.yml
+      - .github/workflows/routine.yml
+  schedule:
+    - cron: "0 3 * * 1"
+  workflow_dispatch:
+    inputs:
+      routine:
+        description: Routine to run
+        type: choice
+        options:
+          - all
+          - branch-cleanup-stale
+          - stale-pr
+          - stale-issue
+          - labels-sync
+          - workflow-runs-cleanup
+          - backmerge
+        default: all
+      dry_run:
+        description: Preview routine changes; disable this to apply changes or run backmerge
+        type: boolean
+        default: true
+  pull_request:
+    types: [closed]
+
+permissions:
+  actions: write
+  contents: write
+  issues: write
+  pull-requests: write
+
+concurrency:
+  group: repository-routines-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  routine:
+    if: github.event_name != 'pull_request' && inputs.routine != 'backmerge'
+    uses: Bedatty-Engineering/modules-hub/.github/workflows/routine.yml@tier-1
+    with:
+      routine: ${{ github.event_name == 'push' && 'labels-sync' || inputs.routine || 'all' }}
+      dry_run: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run || false }}
+      is_schedule: ${{ github.event_name == 'schedule' }}
+      labels_sync_skip_delete: true
+      repository_description: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run && '' || 'AWS CLI profile switcher with interactive selection, SSO login, and shell environment integration.' }}
+      protected_branches: "main,master,dev,stg,develop,release/*,release-candidate,hotfix/*,tier-*"
+    secrets:
+      REPOSITORY_OPERATOR: ${{ secrets.REPOSITORY_OPERATOR }}
+
+  merged-branch:
+    if: github.event_name == 'pull_request' && github.event.pull_request.merged == true
+    uses: Bedatty-Engineering/modules-hub/.github/workflows/routine.yml@tier-1
+    with:
+      routine: branch-cleanup-stale
+      merged_branch: ${{ github.event.pull_request.head.ref }}
+      dry_run: false
+      protected_branches: "main,master,dev,stg,develop,release/*,release-candidate,hotfix/*,tier-*"
+    secrets:
+      REPOSITORY_OPERATOR: ${{ secrets.REPOSITORY_OPERATOR }}
+
+  backmerge:
+    name: Backmerge main into dev
+    if: github.event_name == 'workflow_dispatch' && inputs.routine == 'backmerge' && inputs.dry_run == false
+    uses: Bedatty-Engineering/modules-hub/.github/workflows/backmerge.yml@tier-1
+    secrets:
+      REPOSITORY_OPERATOR: ${{ secrets.REPOSITORY_OPERATOR }}
