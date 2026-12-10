@@ -37,12 +37,3 @@ jobs:
       enable_pr_assignee: false
     secrets:
       repository_operator: ${{ secrets.REPOSITORY_OPERATOR }}
-
-  auto-approve:
-    needs: validate
-    if: needs.validate.result == 'success'
-    uses: Bedatty-Engineering/modules-hub/.github/workflows/auto-approve.yml@tier-1
-    with:
-      target_branch: main
-    secrets:
-      REPOSITORY_OPERATOR: ${{ secrets.REPOSITORY_OPERATOR }}
