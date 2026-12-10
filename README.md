@@ -194,3 +194,10 @@ remain under the user's control and are not modified by the installer.
 ## 📄 License
 
 MIT. See [LICENSE](LICENSE).
+
+---
+
+<p align="center">
+  <a href="https://github.com/Bedatty-Engineering"><strong>Bedatty Engineering</strong></a> — personal projects and experiments<br />
+  <sub>Thank you for stopping by.</sub>
+</p>
