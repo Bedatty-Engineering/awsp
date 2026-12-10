@@ -37,3 +37,15 @@ jobs:
       enable_pr_assignee: false
     secrets:
       repository_operator: ${{ secrets.REPOSITORY_OPERATOR }}
+
+  auto-approve:
+    name: Auto-approve eligible pull requests
+    permissions:
+      checks: read
+      contents: read
+      pull-requests: read
+    uses: Bedatty-Engineering/modules-hub/.github/workflows/auto-approve.yml@tier-1
+    with:
+      target_branch: main
+    secrets:
+      REPOSITORY_OPERATOR: ${{ secrets.REPOSITORY_OPERATOR }}
