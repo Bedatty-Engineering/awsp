@@ -1,5 +1,13 @@
 # Changelog
 
+## [v0.4.0](https://github.com/Bedatty-Engineering/awsp/releases/tag/v0.4.0) (2026-12-11)
+
+### ✨ Features
+
+* **awsp:** add standalone MCP server — by @bedatty ([#20](https://github.com/Bedatty-Engineering/awsp/pull/20))
+
+**Compare:** [Changes since the previous release](https://github.com/Bedatty-Engineering/awsp/compare/v0.3.0...v0.4.0)
+
 ## [v0.2.0](https://github.com/Bedatty-Engineering/awsp/releases/tag/v0.2.0) (2026-12-11)
 
 ### 🧹 Maintenance
@@ -40,5 +48,6 @@
 * **docs:** standardize organization README footer — by @bedatty ([#12](https://github.com/Bedatty-Engineering/awsp/pull/12))
 
 Entries are added automatically when a stable GitHub Release is published.
+
 
 
