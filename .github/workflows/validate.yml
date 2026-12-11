@@ -28,8 +28,10 @@ jobs:
         config
         docs
         release
+        deps
+        deps-dev
       enforce_source_branches: true
-      allowed_source_branches: feature/*|fix/*|docs/*|hotfix/*|chore/*
+      allowed_source_branches: feature/*|fix/*|docs/*|hotfix/*|chore/*|dependabot/*
       target_branches_for_source_check: main
       # The repository's GitHub Advanced Security default setup already runs CodeQL.
       enable_codeql: false
