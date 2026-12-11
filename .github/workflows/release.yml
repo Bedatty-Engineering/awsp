@@ -10,11 +10,6 @@ on:
         required: false
         type: boolean
         default: true
-      release_tag:
-        description: Existing stable tag to resume after a failed publication
-        required: false
-        type: string
-        default: ""
   release:
     types: [published]
 
@@ -27,24 +22,15 @@ concurrency:
 
 jobs:
   release:
-    name: Tag and publish awsp package
+    name: Tag and publish awsp binaries
     if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
     permissions:
       contents: write
-    uses: Bedatty-Engineering/modules-hub/.github/workflows/utility-release.yml@tier-1
+    uses: Bedatty-Engineering/modules-hub/.github/workflows/go-release.yml@tier-1
     with:
       initial_version: "0.0.0"
-      package_name: awsp
-      archive_format: tar.gz
-      package_files: |
-        awsp
-        shell/awsp.sh
-        scripts/install.sh
-        scripts/update.sh
-        scripts/uninstall.sh
-        LICENSE
+      go_version_file: go.mod
       dry_run: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
-      release_tag: ${{ inputs.release_tag || '' }}
     secrets:
       repository_operator: ${{ secrets.REPOSITORY_OPERATOR }}
 

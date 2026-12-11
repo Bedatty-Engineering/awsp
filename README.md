@@ -5,14 +5,16 @@
 </tr>
 </table>
 
-[![Bash](https://img.shields.io/badge/Bash-3.2%2B-4EAA25?logo=gnubash&logoColor=white)](https://www.gnu.org/software/bash/)
+[![Go](https://img.shields.io/badge/Go-1.22-00ADD8?logo=go&logoColor=white)](https://go.dev/)
 [![Interactive picker](https://img.shields.io/badge/interactive-fzf-FFB000?logo=terminal&logoColor=white)](https://github.com/junegunn/fzf)
 [![License](https://img.shields.io/badge/license-MIT-2ea44f)](./LICENSE)
 [![AWS CLI](https://img.shields.io/badge/AWS-CLI%20v2-232F3E?logo=amazonaws&logoColor=white)](https://docs.aws.amazon.com/cli/)
 
-`awsp` manages configured [AWS CLI](https://docs.aws.amazon.com/cli/)
-profiles from a terminal. It supports profile selection, SSO login/logout,
-credential status, and region environment variables.
+`awsp` is a Go command line tool for managing configured
+[AWS CLI](https://docs.aws.amazon.com/cli/) profiles. It supports profile
+selection, SSO login/logout, credential status, and region environment
+variables. Release binaries are available for macOS, Linux, and Windows; the
+current-shell integrations support Bash, Zsh, and PowerShell.
 
 ## 🧭 How it works
 
@@ -40,6 +42,7 @@ session has expired, `awsp` starts login for the selected profile.
 - [Shell integration](#-shell-integration)
 - [Update](#-update)
 - [Usage](#-usage)
+- [Build from source](#-build-from-source)
 - [Profiles and SSO](#-profiles-and-sso)
 - [Uninstall](#-uninstall)
 - [Changelog](#-changelog)
@@ -54,15 +57,18 @@ session has expired, `awsp` starts login for the selected profile.
 - Check authentication through AWS STS.
 - Start an SSO login for a profile or log out of all SSO sessions.
 - Install, update, and uninstall the command independently of dotfiles.
+- Run native binaries for macOS, Linux, and Windows with Bash, Zsh, and PowerShell current-shell integrations.
 
 ## ✅ Requirements
 
 | Dependency | Needed for |
 | --- | --- |
-| Bash 3.2 or later | Running `awsp` and the install scripts |
+| macOS, Linux, or Windows | Running a matching release binary |
 | AWS CLI v2 | Profile commands and SSO |
 | [fzf](https://github.com/junegunn/fzf) | Interactive profile picker |
-| `curl` | Remote install and update scripts |
+| Bash 3.2+ or Zsh | Current-shell integration on macOS/Linux |
+| PowerShell | Current-shell integration on Windows |
+| `curl`, `tar`, and `sha256sum` or `shasum` | Install and update from a release on macOS/Linux |
 
 ## 📦 Install
 
@@ -78,12 +84,20 @@ Pin an exact stable release when you need a reproducible install:
 curl -fsSL https://raw.githubusercontent.com/Bedatty-Engineering/awsp/main/scripts/install.sh | AWSP_VERSION=v1.2.3 bash
 ```
 
-The installer downloads the release archive and verifies it against
-`checksums.txt` before installing the command and shell integration. Browse
-available versions in [GitHub Releases](https://github.com/Bedatty-Engineering/awsp/releases).
+The installer downloads the matching macOS or Linux release archive and
+verifies it against `checksums.txt` before installing the command and shell
+integration. Browse available versions in
+[GitHub Releases](https://github.com/Bedatty-Engineering/awsp/releases). On
+Windows, extract the matching ZIP archive and add its directory to `PATH`.
+Dot-source `awsp.ps1` from your PowerShell profile to enable current-shell
+switching:
 
-The installer places `awsp` in `~/.local/bin` and the shell integration in
-`~/.local/share/awsp`. If needed, set custom directories:
+```powershell
+. "$HOME\path\to\awsp.ps1"
+```
+
+The macOS/Linux installer places `awsp` in `~/.local/bin` and the Bash/Zsh
+integration in `~/.local/share/awsp`. If needed, set custom directories:
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/Bedatty-Engineering/awsp/main/scripts/install.sh | AWSP_INSTALL_DIR="$HOME/bin" AWSP_DATA_DIR="$HOME/.local/share/awsp" bash
@@ -100,9 +114,9 @@ cd awsp
 ## 🐚 Shell integration
 
 A standalone process cannot change environment variables in its parent shell.
-The installer includes a shell function that forwards state-changing commands
-to `awsp` and applies its output to the current shell. Add this line to
-`~/.zshrc` or `~/.bashrc` after ensuring `~/.local/bin` is on `PATH`:
+The Bash/Zsh integration forwards state-changing commands to `awsp` and applies
+its output to the current shell. Add this line to `~/.zshrc` or `~/.bashrc`
+after ensuring `~/.local/bin` is on `PATH`:
 
 ```sh
 source "$HOME/.local/share/awsp/awsp.sh"
@@ -110,6 +124,13 @@ source "$HOME/.local/share/awsp/awsp.sh"
 
 Then restart the shell or source the file once. `awsp use`, the interactive
 picker, `awsp clear`, and `awsp logout` will update the current terminal.
+
+On Windows, add the extracted release directory to `PATH`, then dot-source
+`awsp.ps1` from your PowerShell profile:
+
+```powershell
+. "$HOME\path\to\awsp.ps1"
+```
 
 Without the integration, evaluate the shell commands printed by the executable:
 
@@ -135,9 +156,20 @@ curl -fsSL https://raw.githubusercontent.com/Bedatty-Engineering/awsp/main/scrip
 Set `AWSP_VERSION=v1.2.3` before `bash` to update to a specific release instead
 of the latest stable version.
 
-The updater requires an existing `awsp` installation, verifies the release
-checksum, checks both files' shell syntax, and replaces only changed files. Set
-`AWSP_INSTALL_DIR` or `AWSP_DATA_DIR` when using custom locations.
+The updater requires an existing `awsp` installation and uses the installer to
+verify the platform archive checksum before replacing the command and shell
+integration. Set `AWSP_INSTALL_DIR` or `AWSP_DATA_DIR` when using custom
+locations.
+
+## 🛠️ Build from source
+
+```sh
+make build
+```
+
+This writes `dist/awsp`. To build and install from a checkout, run
+`make install`; Go must be installed. The release workflow builds and packages
+the macOS, Linux, and Windows binaries.
 
 ## 🚀 Usage
 
@@ -195,10 +227,10 @@ pull requests, approve allowlisted authors as `bedatty-bot`, sync labels, and
 run weekly maintenance. Stale PRs and issues close 7 days after receiving the
 stale label. Manual maintenance runs preview changes by default.
 
-Conventional commits merged into `main` create stable GitHub Releases with a
-versioned `awsp.tar.gz` package and `checksums.txt`. Publishing a stable release
-updates the changelog. The manual backmerge uses `main → dev` only when the
-`dev` branch exists.
+Conventional commits merged into `main` create stable GitHub Releases with
+macOS, Linux, and Windows archives plus `checksums.txt`. Publishing a stable
+release updates the changelog. The manual backmerge uses `main → dev` only when
+the `dev` branch exists.
 
 ## 🔒 Privacy
 
