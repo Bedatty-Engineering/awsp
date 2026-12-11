@@ -10,6 +10,10 @@ on:
         required: false
         type: boolean
         default: true
+      changelog_release_tag:
+        description: Repair the changelog for an existing stable release
+        required: false
+        type: string
   release:
     types: [published]
 
@@ -23,7 +27,9 @@ concurrency:
 jobs:
   release:
     name: Tag and publish awsp binaries
-    if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
+    if: >-
+      (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.changelog_release_tag == ''))
+      && github.ref == 'refs/heads/main'
     permissions:
       contents: write
     uses: Bedatty-Engineering/modules-hub/.github/workflows/go-release.yml@tier-1
@@ -36,14 +42,13 @@ jobs:
 
   changelog:
     name: Update stable changelog
-    if: github.event_name == 'release' && github.event.release.prerelease == false
+    if: >-
+      (github.event_name == 'release' && github.event.release.prerelease == false) ||
+      (github.event_name == 'workflow_dispatch' && inputs.changelog_release_tag != '')
     permissions:
       contents: write
     uses: Bedatty-Engineering/modules-hub/.github/workflows/update-changelog.yml@tier-1
     with:
-      release_tag: ${{ github.event.release.tag_name }}
-      release_url: ${{ github.event.release.html_url }}
-      release_date: ${{ github.event.release.published_at }}
-      release_body: ${{ github.event.release.body }}
+      release_tag: ${{ github.event_name == 'release' && github.event.release.tag_name || inputs.changelog_release_tag }}
     secrets:
       REPOSITORY_OPERATOR: ${{ secrets.REPOSITORY_OPERATOR }}
