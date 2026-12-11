@@ -90,12 +90,14 @@ integration. Release archives are published for macOS, Linux, and Windows on
 amd64 and arm64. Browse available versions in
 [GitHub Releases](https://github.com/Bedatty-Engineering/awsp/releases). On
 Windows, the installer is manual: extract the matching ZIP archive and add its
-directory to `PATH`.
-Dot-source `awsp.ps1` from your PowerShell profile to enable current-shell
-switching:
+directory to `PATH`. The ZIP contains `awsp.exe`; download the PowerShell
+wrapper from the same release tag into that directory:
 
 ```powershell
-. "$HOME\path\to\awsp.ps1"
+$installDir = 'C:\tools\awsp' # Directory containing awsp.exe
+$version = 'v0.2.0'            # Match the release ZIP you downloaded
+Invoke-WebRequest "https://raw.githubusercontent.com/Bedatty-Engineering/awsp/$version/shell/awsp.ps1" -OutFile (Join-Path $installDir 'awsp.ps1')
+. (Join-Path $installDir 'awsp.ps1')
 ```
 
 The macOS/Linux installer places `awsp` in `~/.local/bin` and the Bash/Zsh
@@ -158,10 +160,20 @@ curl -fsSL https://raw.githubusercontent.com/Bedatty-Engineering/awsp/main/scrip
 Set `AWSP_VERSION=v1.2.3` before `bash` to update to a specific release instead
 of the latest stable version.
 
-The updater requires an existing `awsp` installation and uses the installer to
-verify the platform archive checksum before replacing the command and shell
-integration. Set `AWSP_INSTALL_DIR` or `AWSP_DATA_DIR` when using custom
-locations.
+On Windows PowerShell, update the existing binary and wrapper directly from
+GitHub:
+
+```powershell
+irm https://raw.githubusercontent.com/Bedatty-Engineering/awsp/main/scripts/update.ps1 | iex
+```
+
+Set `$env:AWSP_VERSION = 'v0.2.0'` before running the command to pin a stable
+release. The updater finds `awsp.exe` on `PATH` or uses `AWSP_INSTALL_DIR`,
+verifies the archive checksum, and refreshes `awsp.exe` plus `awsp.ps1`.
+Close any running `awsp` process before updating. On macOS/Linux, the updater
+requires an existing installation and verifies the release checksum before
+replacing the command and shell integration. Set `AWSP_INSTALL_DIR` or
+`AWSP_DATA_DIR` when using custom locations.
 
 ## 🛠️ Build from source
 
