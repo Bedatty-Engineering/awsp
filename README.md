@@ -63,7 +63,7 @@ session has expired, `awsp` starts login for the selected profile.
 
 | Dependency | Needed for |
 | --- | --- |
-| macOS, Linux, or Windows | Running a matching release binary |
+| macOS, Linux, or Windows (amd64 or arm64) | Running a matching release binary |
 | AWS CLI v2 | Profile commands and SSO |
 | [fzf](https://github.com/junegunn/fzf) | Interactive profile picker |
 | Bash 3.2+ or Zsh | Current-shell integration on macOS/Linux |
@@ -85,10 +85,12 @@ curl -fsSL https://raw.githubusercontent.com/Bedatty-Engineering/awsp/main/scrip
 ```
 
 The installer downloads the matching macOS or Linux release archive and
-verifies it against `checksums.txt` before installing the command and shell
-integration. Browse available versions in
+verifies it against `checksums.txt` before installing the command and Bash/Zsh
+integration. Release archives are published for macOS, Linux, and Windows on
+amd64 and arm64. Browse available versions in
 [GitHub Releases](https://github.com/Bedatty-Engineering/awsp/releases). On
-Windows, extract the matching ZIP archive and add its directory to `PATH`.
+Windows, the installer is manual: extract the matching ZIP archive and add its
+directory to `PATH`.
 Dot-source `awsp.ps1` from your PowerShell profile to enable current-shell
 switching:
 
@@ -199,21 +201,31 @@ those variables to avoid retaining the previous profile's region.
 
 ## 🗑️ Uninstall
 
-Remove the command and shell integration from a checkout with:
-
-```sh
-./scripts/uninstall.sh
-```
-
-The remote uninstaller is also available:
+On macOS and Linux, remove the command and shell integration directly:
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/Bedatty-Engineering/awsp/main/scripts/uninstall.sh | bash
 ```
 
-If you added the `source` line to a shell startup file, remove that line too.
-The uninstall script does not delete AWS configuration, credentials, or SSO
-cache data.
+If you installed from a checkout, you can also run `./scripts/uninstall.sh`.
+On Windows, remove `awsp.exe` and `awsp.ps1` from the directory where you
+extracted the release ZIP with PowerShell:
+
+```powershell
+$awsp = Get-Command awsp.exe -ErrorAction Stop
+$installDir = Split-Path $awsp.Source
+Remove-Item -Force (Join-Path $installDir 'awsp.exe'), (Join-Path $installDir 'awsp.ps1')
+```
+
+Remove the `source` or dot-source line from your shell profile as well. The
+uninstaller does not delete AWS configuration, credentials, or SSO cache data.
+
+If you installed into custom directories, pass them to the macOS/Linux
+uninstaller with environment variables:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/Bedatty-Engineering/awsp/main/scripts/uninstall.sh | AWSP_INSTALL_DIR="$HOME/bin" AWSP_DATA_DIR="$HOME/.local/share/awsp" bash
+```
 
 ## 📝 Changelog
 
