@@ -11,6 +11,7 @@
 - Preserve the installation, shell integration, AWS profile and SSO, changelog, and maintainer automation guidance while those features exist.
 - Keep examples runnable and never include account IDs, credentials, or machine-specific paths.
 - For every published OS and architecture, document working install, update, and uninstall steps. Verify the actual release archive contents before saying a script or wrapper is included; Windows update must use the matching release asset and verify its checksum.
+- Keep the standalone MCP useful alongside `ctx`: default tools should not expose credentials or change the client's shell; any authentication or state-changing action must be opt-in and documented.
 
 For `awsp`, diagrams should show how profiles from AWS CLI configuration are selected, checked with AWS STS, and applied to the current shell. Show SSO login only for profiles whose SSO session needs it.
 
