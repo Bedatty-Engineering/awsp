@@ -91,6 +91,8 @@ func (a *app) run(args []string) error {
 			return err
 		}
 		return a.emitClear()
+	case "mcp":
+		return a.serveMCP(rest)
 	case "clear":
 		return a.emitClear()
 	default:
@@ -305,6 +307,7 @@ func usage(w io.Writer) {
   awsp login [profile]          Start SSO login for a profile
   awsp logout                   Log out of all AWS SSO sessions
   awsp clear                    Clear AWS_PROFILE and region variables
+  awsp mcp [--allow-auth]       Start the MCP server (SSO login is opt-in)
   awsp help                     Show this help
 
 Install the shell integration and add its printed source command to your shell startup file.

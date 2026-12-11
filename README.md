@@ -42,6 +42,7 @@ session has expired, `awsp` starts login for the selected profile.
 - [Shell integration](#-shell-integration)
 - [Update](#-update)
 - [Usage](#-usage)
+- [AI agents](#-ai-agents)
 - [Build from source](#-build-from-source)
 - [Profiles and SSO](#-profiles-and-sso)
 - [Uninstall](#-uninstall)
@@ -58,6 +59,7 @@ session has expired, `awsp` starts login for the selected profile.
 - Start an SSO login for a profile or log out of all SSO sessions.
 - Install, update, and uninstall the command independently of dotfiles.
 - Run native binaries for macOS, Linux, and Windows with Bash, Zsh, and PowerShell current-shell integrations.
+- Let MCP clients discover profiles and check authentication without exposing credential values.
 
 ## ✅ Requirements
 
@@ -195,8 +197,32 @@ awsp status                   # Show profile and STS authentication status
 awsp login [profile]          # Start SSO login (defaults to AWS_PROFILE)
 awsp logout                   # Log out of all AWS SSO sessions
 awsp clear                    # Clear profile and region variables
+awsp mcp                      # Start the read-only MCP server for agents
 awsp help                     # Show command help
 ```
+
+## 🤖 AI agents
+
+`awsp mcp` exposes `awsp.profiles.list`, `awsp.profile.status`, and
+`awsp.profile.prepare` over stdio. These tools return profile names, regions,
+SSO configuration status, authentication status, and non-secret environment
+values. The server cannot change the environment of its MCP client.
+
+Register the server with Codex:
+
+```sh
+codex mcp add awsp -- awsp mcp
+```
+
+Register it with Claude Code:
+
+```sh
+claude mcp add --transport stdio --scope user awsp -- awsp mcp
+```
+
+The SSO login tool is opt-in because it updates the local AWS SSO cache and may
+open a browser. Add `--allow-auth` to the server command to expose
+`awsp.profile.login`.
 
 ## ☁️ Profiles and SSO
 
