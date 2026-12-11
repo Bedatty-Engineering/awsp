@@ -282,6 +282,16 @@ macOS, Linux, and Windows archives plus `checksums.txt`. Publishing a stable
 release updates the changelog. The manual backmerge uses `main → dev` only when
 the `dev` branch exists.
 
+If a release was published but its changelog update failed, rerun only the
+changelog update with the existing tag:
+
+```sh
+gh workflow run release.yml --repo Bedatty-Engineering/awsp --ref main \
+  --field dry_run=true --field changelog_release_tag=v0.4.0
+```
+
+This does not publish another binary release.
+
 ## 🔒 Privacy
 
 The repository contains no account names, AWS account identifiers,
