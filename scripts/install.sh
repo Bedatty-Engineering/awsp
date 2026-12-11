@@ -4,12 +4,11 @@
 set -euo pipefail
 
 readonly repo='Bedatty-Engineering/awsp'
-readonly archive_name='awsp.tar.gz'
 install_dir="${AWSP_INSTALL_DIR:-${1:-$HOME/.local/bin}}"
 data_dir="${AWSP_DATA_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/awsp}"
 requested_version="${AWSP_VERSION:-latest}"
-script_source="${BASH_SOURCE[0]:-}"
-repo_root=''
+script_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+repo_root=$(cd "$script_dir/.." && pwd)
 work_dir=''
 temporary_binary=''
 temporary_integration=''
@@ -21,19 +20,23 @@ cleanup() {
 }
 trap cleanup EXIT
 
-if [[ -n "$script_source" && -f "$script_source" ]]; then
-  script_dir=$(cd "$(dirname "$script_source")" && pwd)
-  repo_root="$script_dir/.."
+if [[ "$requested_version" != latest && ! "$requested_version" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+  printf 'awsp installer: AWSP_VERSION must be latest or a stable tag such as v1.2.3.\n' >&2
+  exit 1
 fi
 
-source_root=''
-if [[ -f "$repo_root/awsp" && -f "$repo_root/shell/awsp.sh" ]]; then
-  source_root="$repo_root"
-else
-  if [[ "$requested_version" != latest && ! "$requested_version" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-    printf 'awsp installer: AWSP_VERSION must be latest or a stable tag such as v1.2.3.\n' >&2
+work_dir=$(mktemp -d "${TMPDIR:-/tmp}/awsp-install.XXXXXX")
+package_dir="$work_dir/package"
+mkdir -p "$package_dir"
+
+if [[ -f "$repo_root/go.mod" && -f "$repo_root/cmd/awsp/main.go" ]]; then
+  command -v go >/dev/null 2>&1 || {
+    printf 'awsp installer: Go is required to build from a source checkout.\n' >&2
     exit 1
-  fi
+  }
+  (cd "$repo_root" && go build -trimpath -o "$package_dir/awsp" ./cmd/awsp)
+  cp "$repo_root/shell/awsp.sh" "$package_dir/awsp.sh"
+else
   command -v curl >/dev/null 2>&1 || {
     printf 'awsp installer: curl is required to download awsp.\n' >&2
     exit 1
@@ -42,8 +45,17 @@ else
     printf 'awsp installer: tar is required to extract the release package.\n' >&2
     exit 1
   }
-
-  work_dir=$(mktemp -d "${TMPDIR:-/tmp}/awsp-install.XXXXXX")
+  case "$(uname -s)" in
+    Darwin) platform_os='darwin' ;;
+    Linux) platform_os='linux' ;;
+    *) printf 'awsp installer: this installer supports macOS and Linux. On Windows, extract the matching ZIP release manually.\n' >&2; exit 1 ;;
+  esac
+  case "$(uname -m)" in
+    x86_64|amd64) platform_arch='amd64' ;;
+    arm64|aarch64) platform_arch='arm64' ;;
+    *) printf 'awsp installer: unsupported CPU architecture: %s\n' "$(uname -m)" >&2; exit 1 ;;
+  esac
+  archive_name="awsp_${platform_os}_${platform_arch}.tar.gz"
   if [[ "$requested_version" == latest ]]; then
     download_base="https://github.com/$repo/releases/latest/download"
   else
@@ -51,7 +63,6 @@ else
   fi
   curl -fsSL "$download_base/$archive_name" -o "$work_dir/$archive_name"
   curl -fsSL "$download_base/checksums.txt" -o "$work_dir/checksums.txt"
-
   expected_checksum=$(awk -v name="$archive_name" '$2 == name { print $1 }' "$work_dir/checksums.txt")
   if [[ ! "$expected_checksum" =~ ^[[:xdigit:]]{64}$ ]]; then
     printf 'awsp installer: release checksum for %s is missing or invalid.\n' "$archive_name" >&2
@@ -69,28 +80,19 @@ else
     printf 'awsp installer: release package checksum does not match.\n' >&2
     exit 1
   fi
-
-  mkdir "$work_dir/package"
-  tar -xzf "$work_dir/$archive_name" -C "$work_dir/package"
-  source_root="$work_dir/package"
+  tar -xzf "$work_dir/$archive_name" -C "$package_dir"
 fi
 
-if [[ ! -s "$source_root/awsp" || ! -f "$source_root/shell/awsp.sh" ]]; then
+if [[ ! -s "$package_dir/awsp" || ! -f "$package_dir/awsp.sh" ]]; then
   printf 'awsp installer: package is missing the command or shell integration.\n' >&2
   exit 1
 fi
-if ! head -n 1 "$source_root/awsp" | grep -q '^#!/usr/bin/env bash$'; then
-  printf 'awsp installer: package command is not a valid awsp executable.\n' >&2
-  exit 1
-fi
-bash -n "$source_root/awsp"
-bash -n "$source_root/shell/awsp.sh"
 
 mkdir -p "$install_dir" "$data_dir"
 temporary_binary=$(mktemp "$install_dir/.awsp-install.XXXXXX")
 temporary_integration=$(mktemp "$data_dir/.awsp-install.XXXXXX")
-cp "$source_root/awsp" "$temporary_binary"
-cp "$source_root/shell/awsp.sh" "$temporary_integration"
+cp "$package_dir/awsp" "$temporary_binary"
+cp "$package_dir/awsp.sh" "$temporary_integration"
 chmod 755 "$temporary_binary"
 chmod 644 "$temporary_integration"
 mv -f "$temporary_binary" "$install_dir/awsp"
