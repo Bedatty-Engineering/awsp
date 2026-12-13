@@ -1,5 +1,17 @@
 # Changelog
 
+## [v0.5.0](https://github.com/Bedatty-Engineering/awsp/releases/tag/v0.5.0) (2026-12-13)
+
+### 🧹 Maintenance
+
+* **release:** add manual changelog recovery input ([#21](https://github.com/Bedatty-Engineering/awsp/pull/21)) — by @bedatty
+
+### ✨ Features
+
+* **config:** add global Codex and Claude setup ([#22](https://github.com/Bedatty-Engineering/awsp/pull/22)) — by @bedatty
+
+**Compare:** [Changes since the previous release](https://github.com/Bedatty-Engineering/awsp/compare/v0.4.0...v0.5.0)
+
 ## [v0.4.0](https://github.com/Bedatty-Engineering/awsp/releases/tag/v0.4.0) (2026-12-11)
 
 ### ✨ Features
@@ -48,6 +60,7 @@
 * **docs:** standardize organization README footer ([#12](https://github.com/Bedatty-Engineering/awsp/pull/12)) — by @bedatty
 
 Entries are added automatically when a stable GitHub Release is published.
+
 
 
 
