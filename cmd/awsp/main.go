@@ -325,7 +325,7 @@ func usage(w io.Writer) {
   awsp agent remove [options]   Remove the MCP and managed global instructions
   awsp help                     Show this help
 
-Install the shell integration and add its printed source command to your shell startup file.
+Run scripts/install.sh to configure shell integration; use awsp agent setup to register the global MCP.
 
 Without shell integration, apply a switch with:
   eval "$(awsp use <profile>)"
