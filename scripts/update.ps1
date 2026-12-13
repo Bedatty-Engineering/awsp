@@ -56,7 +56,12 @@ try {
     Move-Item $temporaryBinary $target -Force
     Move-Item $temporaryWrapper (Join-Path $installDir 'awsp.ps1') -Force
     Write-Host "Updated awsp to $releaseTag in $installDir"
-    Write-Host "Dot-source the PowerShell wrapper: . '$(Join-Path $installDir 'awsp.ps1')'"
+    $agents = @('codex', 'claude') | Where-Object { Get-Command $_ -ErrorAction SilentlyContinue }
+    if ($agents.Count -gt 0) {
+        & $target agent setup
+        if ($LASTEXITCODE -ne 0) { throw 'awsp agent setup failed.' }
+    }
+    Write-Host 'Restart the terminal and agent client to load awsp.'
 } finally {
     Remove-Item $temp -Recurse -Force -ErrorAction SilentlyContinue
     Remove-Item (Join-Path $installDir '.awsp-update.exe'), (Join-Path $installDir '.awsp-update.ps1') -Force -ErrorAction SilentlyContinue
