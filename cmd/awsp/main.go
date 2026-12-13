@@ -47,6 +47,19 @@ func (a *app) run(args []string) error {
 		usage(a.stdout)
 		return nil
 	}
+	if command == "agent" {
+		if len(rest) == 0 {
+			return errors.New("usage: awsp agent setup|remove [--codex] [--claude] [--dry-run]")
+		}
+		switch rest[0] {
+		case "setup":
+			return setupAgentClients(rest[1:])
+		case "remove":
+			return removeAgentClients(rest[1:])
+		default:
+			return errors.New("usage: awsp agent setup|remove [--codex] [--claude] [--dry-run]")
+		}
+	}
 
 	path, err := exec.LookPath("aws")
 	if err != nil {
@@ -308,6 +321,8 @@ func usage(w io.Writer) {
   awsp logout                   Log out of all AWS SSO sessions
   awsp clear                    Clear AWS_PROFILE and region variables
   awsp mcp [--allow-auth]       Start the MCP server (SSO login is opt-in)
+  awsp agent setup [options]    Register the read-only MCP globally for Codex/Claude
+  awsp agent remove [options]   Remove the MCP and managed global instructions
   awsp help                     Show this help
 
 Install the shell integration and add its printed source command to your shell startup file.

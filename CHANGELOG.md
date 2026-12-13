@@ -4,7 +4,7 @@
 
 ### ✨ Features
 
-* **awsp:** add standalone MCP server — by @bedatty ([#20](https://github.com/Bedatty-Engineering/awsp/pull/20))
+* **awsp:** add standalone MCP server ([#20](https://github.com/Bedatty-Engineering/awsp/pull/20)) — by @bedatty
 
 **Compare:** [Changes since the previous release](https://github.com/Bedatty-Engineering/awsp/compare/v0.3.0...v0.4.0)
 
@@ -12,11 +12,11 @@
 
 ### 🧹 Maintenance
 
-* **config:** add grouped Dependabot schedules — by @bedatty ([#15](https://github.com/Bedatty-Engineering/awsp/pull/15))
+* **config:** add grouped Dependabot schedules ([#15](https://github.com/Bedatty-Engineering/awsp/pull/15)) — by @bedatty
 
 ### ✨ Features
 
-* **awsp:** migrate the CLI to Go — by @bedatty ([#16](https://github.com/Bedatty-Engineering/awsp/pull/16))
+* **awsp:** migrate the CLI to Go ([#16](https://github.com/Bedatty-Engineering/awsp/pull/16)) — by @bedatty
 
 **Compare:** [Changes since the previous release](https://github.com/Bedatty-Engineering/awsp/compare/v0.1.0...v0.2.0)
 
@@ -24,28 +24,28 @@
 
 ### 🧹 Maintenance
 
-* **awsp:** add shared validation and routine workflows — by @bedatty ([#1](https://github.com/Bedatty-Engineering/awsp/pull/1))
-* **config:** automate changelogs and restrict backmerge — by @bedatty ([#6](https://github.com/Bedatty-Engineering/awsp/pull/6))
-* **config:** maintain repository description — by @bedatty ([#10](https://github.com/Bedatty-Engineering/awsp/pull/10))
-* **config:** use standalone approval caller — by @bedatty ([#11](https://github.com/Bedatty-Engineering/awsp/pull/11))
-* **config:** consolidate routine workflow caller — by @bedatty ([#13](https://github.com/Bedatty-Engineering/awsp/pull/13))
+* **awsp:** add shared validation and routine workflows ([#1](https://github.com/Bedatty-Engineering/awsp/pull/1)) — by @bedatty
+* **config:** automate changelogs and restrict backmerge ([#6](https://github.com/Bedatty-Engineering/awsp/pull/6)) — by @bedatty
+* **config:** maintain repository description ([#10](https://github.com/Bedatty-Engineering/awsp/pull/10)) — by @bedatty
+* **config:** use standalone approval caller ([#11](https://github.com/Bedatty-Engineering/awsp/pull/11)) — by @bedatty
+* **config:** consolidate routine workflow caller ([#13](https://github.com/Bedatty-Engineering/awsp/pull/13)) — by @bedatty
 
 ### 🐛 Fixes
 
-* **config:** run merged branch cleanup — by @bedatty ([#2](https://github.com/Bedatty-Engineering/awsp/pull/2))
-* **config:** isolate merged branch cleanup — by @bedatty ([#3](https://github.com/Bedatty-Engineering/awsp/pull/3))
-* **config:** invoke shared branch cleanup composite — by @bedatty ([#4](https://github.com/Bedatty-Engineering/awsp/pull/4))
+* **config:** run merged branch cleanup ([#2](https://github.com/Bedatty-Engineering/awsp/pull/2)) — by @bedatty
+* **config:** isolate merged branch cleanup ([#3](https://github.com/Bedatty-Engineering/awsp/pull/3)) — by @bedatty
+* **config:** invoke shared branch cleanup composite ([#4](https://github.com/Bedatty-Engineering/awsp/pull/4)) — by @bedatty
 
 ### ✨ Features
 
-* **config:** add label sync and manual backmerge — by @bedatty ([#5](https://github.com/Bedatty-Engineering/awsp/pull/5))
-* **release:** publish versioned awsp packages — by @bedatty ([#14](https://github.com/Bedatty-Engineering/awsp/pull/14))
+* **config:** add label sync and manual backmerge ([#5](https://github.com/Bedatty-Engineering/awsp/pull/5)) — by @bedatty
+* **release:** publish versioned awsp packages ([#14](https://github.com/Bedatty-Engineering/awsp/pull/14)) — by @bedatty
 
 ### 📚 Documentation
 
-* **docs:** refresh project README — by @bedatty ([#7](https://github.com/Bedatty-Engineering/awsp/pull/7))
-* **docs:** add emojis to README headings — by @bedatty ([#8](https://github.com/Bedatty-Engineering/awsp/pull/8))
-* **docs:** standardize organization README footer — by @bedatty ([#12](https://github.com/Bedatty-Engineering/awsp/pull/12))
+* **docs:** refresh project README ([#7](https://github.com/Bedatty-Engineering/awsp/pull/7)) — by @bedatty
+* **docs:** add emojis to README headings ([#8](https://github.com/Bedatty-Engineering/awsp/pull/8)) — by @bedatty
+* **docs:** standardize organization README footer ([#12](https://github.com/Bedatty-Engineering/awsp/pull/12)) — by @bedatty
 
 Entries are added automatically when a stable GitHub Release is published.
 

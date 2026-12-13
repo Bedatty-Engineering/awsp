@@ -83,24 +83,26 @@ curl -fsSL https://raw.githubusercontent.com/Bedatty-Engineering/awsp/main/scrip
 Pin an exact stable release when you need a reproducible install:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/Bedatty-Engineering/awsp/main/scripts/install.sh | AWSP_VERSION=v1.2.3 bash
+curl -fsSL https://raw.githubusercontent.com/Bedatty-Engineering/awsp/main/scripts/install.sh | AWSP_VERSION=v0.4.0 bash
 ```
 
 The installer downloads the matching macOS or Linux release archive and
 verifies it against `checksums.txt` before installing the command and Bash/Zsh
 integration. Release archives are published for macOS, Linux, and Windows on
 amd64 and arm64. Browse available versions in
-[GitHub Releases](https://github.com/Bedatty-Engineering/awsp/releases). On
-Windows, the installer is manual: extract the matching ZIP archive and add its
-directory to `PATH`. The ZIP contains `awsp.exe`; download the PowerShell
-wrapper from the same release tag into that directory:
+[GitHub Releases](https://github.com/Bedatty-Engineering/awsp/releases).
+The installer also configures the Bash/Zsh startup file and, when Codex or
+Claude Code is installed, registers the user-scope MCP server automatically.
+
+On Windows, run the PowerShell installer:
 
 ```powershell
-$installDir = 'C:\tools\awsp' # Directory containing awsp.exe
-$version = 'v0.2.0'            # Match the release ZIP you downloaded
-Invoke-WebRequest "https://raw.githubusercontent.com/Bedatty-Engineering/awsp/$version/shell/awsp.ps1" -OutFile (Join-Path $installDir 'awsp.ps1')
-. (Join-Path $installDir 'awsp.ps1')
+irm https://raw.githubusercontent.com/Bedatty-Engineering/awsp/main/scripts/install.ps1 | iex
 ```
+
+Set `$env:AWSP_VERSION = 'v0.4.0'` before running it to pin a release. The installer
+verifies the archive, installs the PowerShell wrapper, adds the directory to
+`PATH` and `$PROFILE`, and configures the agent MCP when an agent CLI is present.
 
 The macOS/Linux installer places `awsp` in `~/.local/bin` and the Bash/Zsh
 integration in `~/.local/share/awsp`. If needed, set custom directories:
@@ -120,9 +122,9 @@ cd awsp
 ## 🐚 Shell integration
 
 A standalone process cannot change environment variables in its parent shell.
-The Bash/Zsh integration forwards state-changing commands to `awsp` and applies
-its output to the current shell. Add this line to `~/.zshrc` or `~/.bashrc`
-after ensuring `~/.local/bin` is on `PATH`:
+The installer configures the Bash/Zsh startup file and adds `~/.local/bin` to
+`PATH`. For a custom or manual setup, add this line to `~/.zshrc` or
+`~/.bashrc`:
 
 ```sh
 source "$HOME/.local/share/awsp/awsp.sh"
@@ -131,12 +133,8 @@ source "$HOME/.local/share/awsp/awsp.sh"
 Then restart the shell or source the file once. `awsp use`, the interactive
 picker, `awsp clear`, and `awsp logout` will update the current terminal.
 
-On Windows, add the extracted release directory to `PATH`, then dot-source
-`awsp.ps1` from your PowerShell profile:
-
-```powershell
-. "$HOME\path\to\awsp.ps1"
-```
+On Windows, the installer adds the PowerShell wrapper to `$PROFILE`. Restart
+PowerShell after installation to load it.
 
 Without the integration, evaluate the shell commands printed by the executable:
 
@@ -159,7 +157,7 @@ Or run the updater from GitHub:
 curl -fsSL https://raw.githubusercontent.com/Bedatty-Engineering/awsp/main/scripts/update.sh | bash
 ```
 
-Set `AWSP_VERSION=v1.2.3` before `bash` to update to a specific release instead
+Set `AWSP_VERSION=v0.4.0` before `bash` to update to a specific release instead
 of the latest stable version.
 
 On Windows PowerShell, update the existing binary and wrapper directly from
@@ -198,6 +196,8 @@ awsp login [profile]          # Start SSO login (defaults to AWS_PROFILE)
 awsp logout                   # Log out of all AWS SSO sessions
 awsp clear                    # Clear profile and region variables
 awsp mcp                      # Start the read-only MCP server for agents
+awsp agent setup              # Register awsp globally for Codex/Claude Code
+awsp agent remove             # Remove managed agent registration
 awsp help                     # Show command help
 ```
 
@@ -208,17 +208,12 @@ awsp help                     # Show command help
 SSO configuration status, authentication status, and non-secret environment
 values. The server cannot change the environment of its MCP client.
 
-Register the server with Codex:
-
-```sh
-codex mcp add awsp -- awsp mcp
-```
-
-Register it with Claude Code:
-
-```sh
-claude mcp add --transport stdio --scope user awsp -- awsp mcp
-```
+Install `awsp` once and run `awsp agent setup` to register its MCP in the
+user scope for Codex and Claude Code. The installer runs this command
+automatically when either client is already installed. This setup is global to
+the user, so the MCP is available across repositories and new sessions after
+restarting the agent client. Use `awsp agent setup --dry-run` to preview or
+`awsp agent remove` to remove the MCP and managed instructions.
 
 The SSO login tool is opt-in because it updates the local AWS SSO cache and may
 open a browser. Add `--allow-auth` to the server command to expose
@@ -246,17 +241,16 @@ curl -fsSL https://raw.githubusercontent.com/Bedatty-Engineering/awsp/main/scrip
 ```
 
 If you installed from a checkout, you can also run `./scripts/uninstall.sh`.
-On Windows, remove `awsp.exe` and `awsp.ps1` from the directory where you
-extracted the release ZIP with PowerShell:
+The uninstallers remove managed MCP instructions and shell startup entries.
+On Windows PowerShell, remove the binary, wrapper, and managed agent settings
+with one command:
 
 ```powershell
-$awsp = Get-Command awsp.exe -ErrorAction Stop
-$installDir = Split-Path $awsp.Source
-Remove-Item -Force (Join-Path $installDir 'awsp.exe'), (Join-Path $installDir 'awsp.ps1')
+irm https://raw.githubusercontent.com/Bedatty-Engineering/awsp/main/scripts/uninstall.ps1 | iex
 ```
 
-Remove the `source` or dot-source line from your shell profile as well. The
-uninstaller does not delete AWS configuration, credentials, or SSO cache data.
+The uninstallers remove the managed MCP instructions and shell startup lines.
+They do not delete AWS configuration, credentials, or SSO cache data.
 
 If you installed into custom directories, pass them to the macOS/Linux
 uninstaller with environment variables:
