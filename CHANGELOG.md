@@ -1,5 +1,13 @@
 # Changelog
 
+## [v0.5.1](https://github.com/Bedatty-Engineering/awsp/releases/tag/v0.5.1) (2026-12-14)
+
+### 🐛 Fixes
+
+* **config:** support piped installer execution ([#23](https://github.com/Bedatty-Engineering/awsp/pull/23)) — by @bedatty
+
+**Compare:** [Changes since the previous release](https://github.com/Bedatty-Engineering/awsp/compare/v0.5.0...v0.5.1)
+
 ## [v0.5.0](https://github.com/Bedatty-Engineering/awsp/releases/tag/v0.5.0) (2026-12-13)
 
 ### 🧹 Maintenance
@@ -60,6 +68,7 @@
 * **docs:** standardize organization README footer ([#12](https://github.com/Bedatty-Engineering/awsp/pull/12)) — by @bedatty
 
 Entries are added automatically when a stable GitHub Release is published.
+
 
 
 
