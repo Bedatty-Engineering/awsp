@@ -1,5 +1,13 @@
 # Changelog
 
+## [v0.5.2](https://github.com/Bedatty-Engineering/awsp/releases/tag/v0.5.2) (2026-12-14)
+
+### 🐛 Fixes
+
+* **config:** package shell integrations correctly ([#24](https://github.com/Bedatty-Engineering/awsp/pull/24)) — by @bedatty
+
+**Compare:** [Changes since the previous release](https://github.com/Bedatty-Engineering/awsp/compare/v0.5.1...v0.5.2)
+
 ## [v0.5.1](https://github.com/Bedatty-Engineering/awsp/releases/tag/v0.5.1) (2026-12-14)
 
 ### 🐛 Fixes
@@ -68,6 +76,7 @@
 * **docs:** standardize organization README footer ([#12](https://github.com/Bedatty-Engineering/awsp/pull/12)) — by @bedatty
 
 Entries are added automatically when a stable GitHub Release is published.
+
 
 
 
