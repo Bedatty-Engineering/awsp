@@ -7,8 +7,12 @@ readonly repo='Bedatty-Engineering/awsp'
 install_dir="${AWSP_INSTALL_DIR:-${1:-$HOME/.local/bin}}"
 data_dir="${AWSP_DATA_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/awsp}"
 requested_version="${AWSP_VERSION:-latest}"
-script_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
-repo_root=$(cd "$script_dir/.." && pwd)
+script_path="${BASH_SOURCE[0]:-}"
+repo_root=''
+if [[ -n "$script_path" && "$script_path" != /dev/stdin && -f "$script_path" ]]; then
+  script_dir=$(cd "$(dirname "$script_path")" && pwd)
+  repo_root=$(cd "$script_dir/.." && pwd)
+fi
 work_dir=''
 temporary_binary=''
 temporary_integration=''
@@ -29,7 +33,7 @@ work_dir=$(mktemp -d "${TMPDIR:-/tmp}/awsp-install.XXXXXX")
 package_dir="$work_dir/package"
 mkdir -p "$package_dir"
 
-if [[ -f "$repo_root/go.mod" && -f "$repo_root/cmd/awsp/main.go" ]]; then
+if [[ -n "$repo_root" && -f "$repo_root/go.mod" && -f "$repo_root/cmd/awsp/main.go" ]]; then
   command -v go >/dev/null 2>&1 || {
     printf 'awsp installer: Go is required to build from a source checkout.\n' >&2
     exit 1
