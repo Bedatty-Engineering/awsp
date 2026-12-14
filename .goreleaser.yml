@@ -31,9 +31,9 @@ archives:
     name_template: "{{ .ProjectName }}_{{ .Os }}_{{ .Arch }}"
     files:
       - src: shell/awsp.sh
-        dst: .
+        dst: awsp.sh
       - src: shell/awsp.ps1
-        dst: .
+        dst: awsp.ps1
       - LICENSE
       - README.md
 

@@ -84,7 +84,14 @@ else
     printf 'awsp installer: release package checksum does not match.\n' >&2
     exit 1
   fi
-  tar -xzf "$work_dir/$archive_name" -C "$package_dir"
+  # Older releases accidentally contain a regular archive entry named ".".
+  # Ignore it so extraction works with BSD tar as well as GNU tar.
+  tar -xzf "$work_dir/$archive_name" -C "$package_dir" --exclude='.'
+  if [[ ! -f "$package_dir/awsp.sh" ]]; then
+    shell_ref="$requested_version"
+    [[ "$shell_ref" != latest ]] || shell_ref=main
+    curl -fsSL "https://raw.githubusercontent.com/$repo/$shell_ref/shell/awsp.sh" -o "$package_dir/awsp.sh"
+  fi
 fi
 
 if [[ ! -s "$package_dir/awsp" || ! -f "$package_dir/awsp.sh" ]]; then
